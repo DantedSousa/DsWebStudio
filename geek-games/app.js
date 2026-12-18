@@ -7,7 +7,7 @@ const number=c=>(c/100).toFixed(2).replace('.',',')
 const start=r=>new Date(r.date+'T'+r.start),end=r=>{if(!r.end)return Infinity;const d=new Date(r.date+'T'+r.end);if(r.end<r.start)d.setDate(d.getDate()+1);return d}
 const duration=r=>{const m=Math.floor(((r.end?end(r):Date.now())-start(r))/60000);return m>=0?Math.floor(m/60)+'h '+pad(m%60)+'min':''}
 let data=[],filter=0,editing=null,seen='',timer
-const fields=['tv','date','start','end','price','snacks','extra','obs']
+const fields=['tv','date','start','end','price','obs']
 const titles=['TV','Hora inicial','Hora final','Valor do jogo','Obs.','Guloseimas','Total','Ações']
 const setupKey='geek-games-config-v1'
 const defaults={models:[{name:'XboxS',rate:800},{name:'PS5',rate:1000},{name:'PS4',rate:500},{name:'Nintendo Switch',rate:500}],tvs:[0,1,0,2,2,2,3],fee:100,rule:'session',billing:'minute'}
@@ -98,8 +98,129 @@ $('preferences').onsubmit=e=>{
 }
 
 function toast(msg){clearTimeout(timer);$('notice').textContent=msg;timer=setTimeout(()=>$('notice').textContent='',4000)}
-function load(){cfg=settings();try{data=JSON.parse(localStorage.getItem(key)||'[]')}catch{toast('Armazenamento indisponível. Verifique o navegador.')}render()}
-function store(next){try{localStorage.setItem(key,JSON.stringify(next));data=next;return true}catch{$('error').textContent='O navegador bloqueou o salvamento.';return false}}
+const stockKey='geek-games-register-v2'
+let products=[],cart=[],legacy=null,selected=null,writing=false
+function state(){
+ const raw=localStorage.getItem(stockKey)
+ return raw?JSON.parse(raw):{sessions:JSON.parse(localStorage.getItem(key)||'[]'),products:[]}
+}
+function sync(s){data=s.sessions;products=s.products}
+function persist(s){localStorage.setItem(stockKey,JSON.stringify(s));sync(s)}
+function load(){
+ cfg=settings()
+ try{sync(state())}catch{toast('Não foi possível ler os registros. Confira o armazenamento.')}
+ render()
+ if($('inventory').open)catalog()
+}
+async function locked(fn,out){
+ if(writing)return
+ writing=true
+ try{if(navigator.locks)await navigator.locks.request(stockKey,fn);else fn()}
+ catch{$(out).textContent='Falha no armazenamento. Confira o espaço livre e tente novamente.'}
+ finally{writing=false}
+}
+const norm=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+const qty=(items,id)=>items?.find(i=>i.id===id)?.qty||0
+function catalog(){
+ const list=products.filter(p=>norm(p.name).includes(norm($('query').value)))
+ $('inventoryCount').textContent=products.length+' produtos • '+products.reduce((s,p)=>s+p.stock,0)+' unidades • '+products.filter(p=>!p.stock).length+' esgotados'
+ $('catalog').innerHTML=list.map(p=>'<div class="goods"><div><strong>'+esc(p.name)+'</strong><small>'+cash(p.price)+' / un.</small></div><span class="'+(p.stock?'on':'out')+'">'+(p.stock?p.stock+' un.':'Esgotado')+'</span><button data-id="'+p.id+'">Editar</button></div>').join('')||'<p class="hint">'+(products.length?'Nenhum produto encontrado.':'Cadastre o primeiro produto para registrar o consumo nas sessões.')+'</p>'
+}
+function inventory(){
+ $('query').value='';catalog();$('inventory').showModal()
+}
+$('stock').onclick=inventory
+$('manage').onclick=inventory
+$('backStock').onclick=()=>$('inventory').close()
+$('inventory').onclose=()=>{if($('editor').open){picker();update()}}
+$('query').oninput=catalog
+function product(p=null){
+ selected=p
+ $('productTitle').textContent=p?'Editar produto':'Novo produto'
+ $('productName').value=p?.name||''
+ $('unit').value=p?number(p.price):''
+ $('stockQty').value=p?.stock??''
+ $('productError').textContent=''
+ $('product').showModal();$('productName').focus()
+}
+$('createProduct').onclick=()=>product()
+$('catalog').onclick=e=>{if(e.target.dataset.id)product(products.find(p=>p.id===e.target.dataset.id))}
+$('cancelProduct').onclick=()=>$('product').close()
+$('productForm').onsubmit=e=>{
+ e.preventDefault()
+ const name=$('productName').value.trim(),price=cents($('unit').value),stock=Number($('stockQty').value)
+ const fail=s=>$('productError').textContent=s
+ if(!name||!(price>0)||!Number.isSafeInteger(stock)||stock<0)return fail('Confira nome, preço e estoque inteiro.')
+ locked(()=>{
+ const db=state()
+ if(selected&&JSON.stringify(selected)!==JSON.stringify(db.products.find(p=>p.id===selected.id)))return fail('O estoque mudou. Reabra este produto antes de editar.')
+ if(db.products.some(p=>p.id!==selected?.id&&norm(p.name)===norm(name)))return fail('Já existe um produto com esse nome.')
+ const item={name,price,stock,id:selected?.id||crypto.randomUUID()}
+ if(selected)db.products[db.products.findIndex(p=>p.id===item.id)]=item
+ else db.products.push(item)
+ persist(db);$('product').close();$('query').value='';catalog();render()
+ },'productError')
+}
+function picker(){
+ const list=products.filter(p=>norm(p.name).includes(norm($('searchSnack').value)))
+ $('stockList').innerHTML=list.map(p=>{
+ const line=cart.find(i=>i.id===p.id),n=line?.qty||0,max=p.stock+qty(record?.items,p.id),price=line?.price??p.price
+ return '<div class="goods '+(n?'chosen':'')+'" data-item="'+p.id+'"><div><strong>'+esc(line?.name||p.name)+'</strong><small>'+cash(price)+' / un. · '+(max-n>0?(max-n)+' livres':'Sem saldo')+'</small></div><div class="step"><button type="button" aria-label="Retirar '+esc(p.name)+'" data-delta="-1" '+(!n?'disabled':'')+'>−</button><input type="number" min="0" max="'+max+'" aria-label="Quantidade de '+esc(p.name)+'" value="'+n+'" '+(!max?'disabled':'')+'><button type="button" aria-label="Adicionar '+esc(p.name)+'" data-delta="1" '+(n>=max?'disabled':'')+'>+</button></div></div>'
+ }).join('')||'<p class="hint">'+(products.length?'Nenhum resultado.':'Use “Produtos” para cadastrar as guloseimas.')+'</p>'
+ $('searchSnack').hidden=products.length<5&&!$('searchSnack').value
+}
+function setQty(row,n,typing=false){
+ const id=row.dataset.item,p=products.find(i=>i.id===id)
+ if(!p)return
+ const max=p.stock+qty(record?.items,id)
+ if(!Number.isInteger(n)||n<0||n>max){picker();$('cartError').textContent='Quantidade disponível para esta sessão: '+max;return}
+ const old=cart.find(i=>i.id===id)||record?.items?.find(i=>i.id===id)
+ cart=cart.filter(i=>i.id!==id)
+ if(n)cart.push({id,qty:n,name:old?.name??p.name,price:old?.price??p.price})
+ $('cartError').textContent=''
+ if(typing){
+ row.classList.toggle('chosen',n>0)
+ row.querySelector('[data-delta="-1"]').disabled=!n
+ row.querySelector('[data-delta="1"]').disabled=n>=max
+ row.querySelector('small').textContent=cash(old?.price??p.price)+' / un. · '+(max-n>0?(max-n)+' livres':'Sem saldo')
+ }else picker()
+ update()
+}
+$('stockList').onclick=e=>{
+ const delta=Number(e.target.dataset.delta)
+ if(delta){const row=e.target.closest('[data-item]');setQty(row,qty(cart,row.dataset.item)+delta)}
+}
+$('stockList').onchange=e=>{if(!e.target.value)e.target.value='0'}
+$('stockList').oninput=e=>{
+ e.stopPropagation()
+ if(e.target.validity.valid)setQty(e.target.closest('[data-item]'),Number(e.target.value),true)
+ else $('cartError').textContent='Use uma quantidade inteira dentro do estoque disponível.'
+}
+$('searchSnack').oninput=picker
+function consumption(r){
+ r.items=cart;r.legacy=legacy
+ r.extra=cart.reduce((s,i)=>s+i.qty*i.price,legacy?.extra||0)
+ r.snacks=[legacy?.snacks,...cart.map(i=>i.qty+' × '+i.name)].filter(Boolean).join(', ')
+ $('subtotal').textContent=cash(r.extra)
+ $('receipt').textContent=[legacy?'Registro anterior · '+cash(legacy.extra):'',...cart.map(i=>i.qty+' × '+i.name+' · '+cash(i.price*i.qty))].filter(Boolean).join('\n')
+}
+function startCart(r){
+ cart=structuredClone(r?.items||[])
+ legacy=r?.legacy||(!r?.items&&(r?.snacks||r?.extra)?{snacks:r.snacks,extra:r.extra}:null)
+ $('cartError').textContent='';$('searchSnack').value='';picker()
+}
+function saveCount(db,next,remove,fail){
+ for(const p of db.products){
+ const before=qty(record?.items,p.id),after=remove?0:qty(cart,p.id)
+ const line=cart.find(i=>i.id===p.id)
+ if(!remove&&!before&&line&&(line.price!==p.price||line.name!==p.name))return fail('Produto alterado. Retire e selecione novamente.')
+ p.stock+=before-after
+ if(p.stock<0)return fail('Estoque insuficiente para '+p.name+'. Confira a quantidade.')
+ }
+ if(!remove&&cart.some(i=>!db.products.some(p=>p.id===i.id)))return fail('Produto indisponível. Reabra a sessão.')
+ persist({sessions:next,products:db.products});return true
+}
+
 function daily(){return data.filter(r=>r.date===$('day').value).sort((a,b)=>Number(!!a.end)-Number(!!b.end)||start(b)-start(a))}
 function render(){
  mapTVs()
@@ -124,7 +245,7 @@ function render(){
 function read(){
  let r=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]))
  r.players=Number($('players').value);r.plan=snapshot;r.method=$('method').value
- r.tv=Number(r.tv);r.price=cents(r.price);r.extra=cents(r.extra)
+ r.tv=Number(r.tv);r.price=cents(r.price);consumption(r)
  r.price=cost(r)
  return r
 }
@@ -149,14 +270,14 @@ function openSession(r=null,finish=false,tv){
  if(r)for(const k of fields)$(k).value=['price','extra'].includes(k)?(r[k]||r.end?number(r[k]):''):r[k]
  else{$('date').value=$('day').value;$('start').value=time(new Date())}
  if(!r)$('tv').value=tv||cfg.tvs.findIndex((_,i)=>!data.some(x=>!x.end&&x.tv===i+1))+1||1
- $('players').value=r?.players||1;refreshPlan()
+ $('players').value=r?.players||1;refreshPlan();startCart(r)
  update();$('editor').showModal();$('editor').scrollTop=0
  if(finish)finishNow();else $('tv').focus()
 }
 function commit(remove=false){
  const fail=s=>$('error').textContent=s
- let current
- try{current=JSON.parse(localStorage.getItem(key)||'[]')}catch{return fail('Não foi possível ler as sessões.')}
+ let current,db
+ try{db=state();current=db.sessions}catch{return fail('Não foi possível ler as sessões.')}
  if(editing&&JSON.stringify(current.find(r=>r.id===editing))!==seen)return fail('A sessão mudou em outra aba. Feche e abra novamente.')
  const next=current.filter(r=>r.id!==editing),r=read()
  if(!remove){
@@ -167,17 +288,17 @@ function commit(remove=false){
  if(next.some(x=>x.tv===r.tv&&start(r)<Math.max(+end(x),+start(x)+1000)&&start(x)<Math.max(+end(r),+start(r)+1000)))return fail('Essa TV já tem uma sessão nesse horário. Confira o início e o fim.')
  next.push({...r,id:editing||crypto.randomUUID()})
  }
- if(!store(next))return
+ if(!saveCount(db,next,remove,fail))return
  if(!remove)$('day').value=r.date
  $('editor').close();filter=0;render();toast(remove?'Sessão excluída.':r.end?'Sessão encerrada • '+cash(r.price+r.extra):'Sessão salva.')
 }
 $('add').onclick=()=>openSession()
 $('close').onclick=()=>$('editor').close()
 $('now').onclick=finishNow
-$('del').onclick=()=>{if(confirm('Excluir esta sessão do registro?'))commit(true)}
+$('del').onclick=()=>{if(confirm('Excluir esta sessão e devolver os produtos ao estoque?'))locked(()=>commit(true),'error')}
 $('form').oninput=e=>{if(e.target.id==='tv')refreshPlan();update()}
 $('form').onchange=e=>{if(e.target.id==='tv')refreshPlan();update()}
-$('form').onsubmit=e=>{e.preventDefault();commit()}
+$('form').onsubmit=e=>{e.preventDefault();locked(()=>commit(),'error')}
 $('filters').onclick=e=>{const i=Array.from($('filters').children).indexOf(e.target);if(i>=0){filter=i;render()}}
 $('rows').onclick=e=>{const {edit,finish}=e.target.dataset;if(edit||finish)openSession(data.find(x=>x.id===(edit||finish)),!!finish)}
 $('day').onchange=()=>{filter=0;render()}

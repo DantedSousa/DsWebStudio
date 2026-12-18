@@ -19,3 +19,21 @@
 td:first-child small{max-width:115px;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:1020px){#tvGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:630px){#tvGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#tvGrid button{padding:10px}#tvGrid b:after{top:15px}#tvGrid span{margin:4px 0}.stations h2{font-size:20px}#models .row{grid-template-columns:minmax(0,1fr) 78px 34px}}
+
+.basket{margin-top:18px;border-top:1px solid #39364e;padding:14px 0 0}
+#stock{color:#ffcd9a;border-color:#674839;background:#30242b}
+#inventory input,#searchSnack{width:100%;margin:14px 0 4px;font-size:16px}
+.goods{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #333245}
+.goods>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.goods small{display:block;font-size:13px;color:#c2bfd6}
+.goods strong{font-size:14px}.out,#cartError,#productError{color:#ff9cab}
+.chosen strong,#subtotal{color:#8eedce}
+.step{display:flex;align-items:center;gap:4px}.step button{width:35px;height:38px;padding:0;font-size:20px;color:#d4befc}
+.step input{width:52px;text-align:center;padding:7px 1px;font-size:16px;appearance:textfield}
+.step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{appearance:none}
+.step button:disabled{opacity:.32;cursor:default}
+#stockList{max-height:235px;overflow:auto;overscroll-behavior:contain}
+#receipt{white-space:pre-line;overflow-wrap:anywhere;color:#cbc4e8;margin:10px 0;font-size:14px}
+#manage{padding:8px 12px}#productForm button{padding-inline:12px}
+@media(max-width:500px){.stations{gap:6px}.stations button,.goods>button{font-size:12px;padding:10px 8px}.stations h2{font-size:17px}.goods{gap:6px}.goods small{font-size:12px}.goods strong{font-size:13px}.step input{width:44px}}
+@media(max-width:355px){.stations{flex-wrap:wrap}.stations h2{width:100%}.stations .grow{display:none}.stations button{flex:1}}
