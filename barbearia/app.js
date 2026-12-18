@@ -24,10 +24,10 @@ for(let i=1;days.length<6;i++){
 }
 function choose(i){
  if(food)cart[i]++;else state.service=i;
- openPanel()
+ begin()
 }
 function count(){return cart.reduce((a,b)=>a+b,0)}
-function adjust(i,v){cart[i]=Math.max(0,cart[i]+v);openPanel()}
+function adjust(i,v){cart[i]=Math.max(0,cart[i]+v);begin()}
 function more(){panel.close();document.querySelector('#menu').scrollIntoView()}
 function total(){
  return food?cart.reduce((a,q,i)=>a+q*(items[i][2]+state.crust*600),0)+state.delivery*700:items[state.service][2]
@@ -42,11 +42,11 @@ function openPanel(){
   form+=options('delivery','Como receber?',['Retirada<em>Sem taxa</em>','Entrega<em>+ R$ 7 por pedido</em>'],state.delivery);
  }else{
   form='<label>Serviço<select name="service">'+items.map(([name,desc,price],i)=>`<option value="${i}" ${state.service===i?'selected':''}>${name} · ${desc.split(' · ')[0]} · ${money(price)}</option>`).join('')+'</select></label>';
-  form+=options('staff','Profissional',team,state.staff,'days')+options('day','Próximos dias',days,state.day,'days')+options('time','Horários de exemplo',times,state.time,'days');
+  form+=options('staff','Profissional',team,state.staff,'days')+options('day','Próximos dias',days,state.day,'days')+options('time','Horários',times,state.time,'days');
  }
  screen(food?'Sua sacola':'Seu horário',`<form>${form}<div class="row">Total <strong aria-live="polite">${money(total())}</strong></div><button class="btn">Revisar e escolher pagamento →</button></form>${food?'<button class="back" onclick="more()">Adicionar outro sabor</button>':''}`,1);
  const formEl=box.querySelector('form');
- formEl.onchange=e=>{state[e.target.name]=Number(e.target.value);box.querySelector('strong').textContent=money(total())};
+ formEl.onchange=e=>{state[e.target.name]=Number(e.target.value);box.querySelector('strong').textContent=money(total());if(!food)checkSlots()};
  formEl.onsubmit=e=>{e.preventDefault();checkout()}
 }
 function ticket(){
@@ -57,32 +57,4 @@ function ticket(){
  (state.delivery?line('Entrega',money(700)):line('Retirada','Sem taxa')):
  line(items[state.service][0],items[state.service][1].split(' · ')[0])+line(team[state.staff],times[state.time])+days[state.day])+
  line('Total',money(total()))+'</div>'
-}
-const methods=['Pix','Cartão','No local'];
-function checkout(){
- methods[2]=food&&state.delivery?'Na entrega':food?'Na retirada':'Na barbearia';
- screen('Revise o total',ticket()+options('method','Pagamento simulado',methods,state.method,'days')+
- '<p class="muted" id="explain" aria-live="polite"></p><button class="btn" id="finish" onclick="finish()"></button><button class="back" onclick="openPanel()">Voltar e editar</button>',2);
- function update(){
-  box.querySelector('#explain').textContent=['Teste a confirmação por Pix. Nenhum código de cobrança será gerado.','Teste uma aprovação com cartão fictício. Não informe dados bancários.','Simule o pagamento presencial. Nenhuma cobrança será feita.'][state.method];
-  box.querySelector('#finish').textContent=state.method===2?'Concluir simulação':'Simular pagamento de '+money(total());
- }
- box.querySelector('fieldset').onchange=e=>{state.method=Number(e.target.value);update()};update()
-}
-function finish(){
- const details=ticket();
- screen('Simulação concluída',`<div class="done">✓</div><p>${methods[state.method]} · ${state.method===2?'Pagamento presencial previsto':'Aprovação simulada'}<br>Nenhum valor foi cobrado. ${food?'Pedido não enviado.':'Nenhum horário foi reservado.'}</p>${details}<button class="btn" onclick="review()">Avaliar a experiência ☆</button><a class="back" href="../index.html#contato">Quero um site assim ↗</a>`,3);
- if(food){cart.fill(0);document.querySelector('#count').textContent='0'}
- state.delivery=state.crust=state.method=0
-}
-function review(){
- screen('Sua avaliação',`<form><fieldset><legend>Como foi usar esta demonstração?</legend><div class="stars">${[1,2,3,4,5].map(i=>`<label><input type="radio" required name="rating" value="${i}" aria-label="${i} de 5"><span>★</span></label>`).join('')}</div></fieldset><label>Comentário opcional<textarea name="comment" maxlength="280" placeholder="O que funcionou bem? O que faltou?"></textarea></label><p class="muted">Prévia privada. Sua opinião fica nesta página até você recarregar ou fechar a aba.</p><button class="btn">Ver minha avaliação</button></form>`);
- box.querySelector('form').onsubmit=e=>{
-  e.preventDefault();const f=new FormData(e.target);
-  const stars='★'.repeat(Number(f.get('rating')))+'☆'.repeat(5-Number(f.get('rating')));
-  const preview=document.querySelector('#mine');
-  preview.hidden=false;preview.querySelector('b').textContent=stars;
-  preview.querySelector('p').textContent=f.get('comment').trim()||'Sem comentário';
-  panel.close();preview.scrollIntoView({block:'center'});preview.focus({preventScroll:true});
- }
 }

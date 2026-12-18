@@ -1,0 +1,21 @@
+*{box-sizing:border-box}body{--accent:#a12d1d;--paper:#fff;--bg:#f7f5ef;--ink:#24291e;--muted:#63685f;--line:#e3e1da;--light:#fcebe4;--good:#20644a;color:var(--ink);background:var(--bg);margin:0;font:15px/1.5 system-ui,sans-serif}
+body.dark{--accent:#ecc18a;--paper:#1e2022;--bg:#131516;--ink:#fff5e9;--muted:#b9b8b3;--line:#37393b;--light:#382e24;--good:#86d5ae;color-scheme:dark}
+[hidden]{display:none!important}header{background:var(--paper);border-bottom:1px solid var(--line)}main,.bar{width:min(94%,1200px);margin:auto}.bar,.heading,.group,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{min-height:76px;padding:12px 0}.bar #brand{font:bold italic 26px Georgia;letter-spacing:-1px;color:var(--accent);margin-right:auto}.dark .bar #brand{font:bold 18px system-ui;letter-spacing:3px;text-transform:uppercase}
+a,button,input,select{color:inherit;font:inherit}a{text-decoration:none;font-weight:600}input,select,button,.link{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--paper);max-width:100%;min-height:44px}button,.link{cursor:pointer;font-size:14px;font-weight:600}button:hover,.link:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:wait}.primary{background:var(--accent);color:var(--paper);border-color:transparent}.dark .primary{color:#211608}
+#mode,.tag{font-size:12px;font-weight:650;border-radius:6px;color:var(--accent);background:var(--light);padding:5px 10px}
+#msg{color:var(--accent);padding-top:14px;min-height:32px;font-size:14px}.heading,.row{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4vw,50px);letter-spacing:-.055em}h2{font-size:22px;letter-spacing:-.04em}h3{font-size:17px}small{font-size:12px;color:var(--muted);font-weight:650;letter-spacing:.04em}
+#stats,.grid{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);margin:20px 0}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+article,#login,dialog{background:var(--paper);border:1px solid var(--line);border-radius:16px;color:inherit;padding:20px;overflow-wrap:anywhere}
+#stats strong{display:block;font-size:clamp(20px,2.3vw,30px);letter-spacing:-.04em}
+nav{border-bottom:1px solid var(--line);gap:18px;margin-bottom:20px}nav button{background:none;border:0;border-radius:0;padding:12px 2px;color:var(--muted);border-bottom:3px solid transparent}nav .selected{border-color:var(--accent);color:var(--accent)}
+#filters{margin-bottom:20px}#search{flex:1;min-width:160px}
+.card{display:flex;flex-direction:column;gap:14px}.card p,.sub{color:var(--muted);font-size:14px}.card .bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}.card .primary{flex:1}.good{color:var(--good)}.bad{color:var(--accent)}.group{gap:8px}.card .group button{padding:9px 11px}.space{padding:12px 0}.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+dialog{max-height:92dvh;width:min(94%,520px);padding:28px}dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}#close{float:right;font-size:22px;line-height:1}label{display:block;margin:16px 0}label input:not([type=checkbox]),label select{width:100%;display:block;margin-top:6px}
+#login{max-width:440px;margin:8vh auto}#login h1{font-size:34px}
+#view{padding-bottom:80px}.schedule{display:grid;grid-template-columns:65px 1fr 1fr;gap:8px;align-items:stretch;margin-top:18px}.schedule button,.schedule strong{text-align:left;overflow-wrap:anywhere;padding:12px}.schedule .taken{background:var(--light);color:var(--accent)}.schedule .blocked{background:var(--line)}.schedule span{align-self:center}
+@media(max-width:860px){.grid,#stats{grid-template-columns:1fr 1fr}.bar #brand{width:100%}nav{gap:10px}.bar{gap:8px}.bar a{font-size:13px}#stats article{padding:13px}#stats{gap:8px}.bar button{padding:8px}#mode{font-size:11px}}
+@media(max-width:590px){.grid{grid-template-columns:1fr}.bar #brand{font-size:21px}.schedule{grid-template-columns:48px 1fr 1fr;gap:5px}.schedule button{padding:8px;font-size:13px}#search{flex-basis:100%}nav button{font-size:13px}nav{gap:8px}.card{gap:10px}#stats small{font-size:11px}#stats strong{font-size:19px}.bar #exit{font-size:12px}#filters>*{flex:auto}}
+@media print{header,#desk,#msg,#close,dialog button,dialog a{display:none!important}dialog{border:0;position:static;width:100%}}

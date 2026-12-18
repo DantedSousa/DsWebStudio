@@ -71,3 +71,11 @@ textarea{resize:vertical;min-height:96px;display:block;width:100%;font:inherit;b
 }
 @media(max-width:420px){.cards article>button{min-width:98px}.options.days span{font-size:13px}.days{gap:5px}.days span{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){.food .cards article:hover img{transform:none}}
+
+.ops{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;background:var(--tone);color:var(--bg);font:bold 14px Arial}
+.ops>*:not(:empty){padding:10px 6px}
+.ops a,.ops button{text-decoration:underline;text-underline-offset:4px}
+.options input:disabled+span{text-decoration:line-through;opacity:.42;cursor:not-allowed}
+button:disabled{opacity:.55;cursor:not-allowed}
+dialog input:not([type=radio]){display:block;width:100%;padding:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font:inherit;border-radius:8px;margin-top:6px}
+.error{font-weight:bold;color:var(--tone)}
