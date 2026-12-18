@@ -3,3 +3,171 @@
 @media(max-width:850px){.main-nav{gap:16px}.hero{gap:18px}.hero-art{height:320px}.browser-card{height:250px}.browser-content{padding:18px 22px}.project-info{padding:26px}.about{gap:30px}}
 @media(max-width:680px){.section-wrap{width:min(100% - 34px,520px)}.section{padding-block:68px}.site-header{padding:13px 17px}.brand-mark{font-size:39px}.brand-text{font-size:19px}.menu-toggle{display:block}.main-nav{display:none;position:absolute;top:100%;left:0;right:0;padding:18px;background:#0c0c0b;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}.main-nav.open{display:flex}.main-nav a{padding:12px 8px}.nav-cta{text-align:center;margin-top:7px}.hero{grid-template-columns:1fr;padding-block:60px 54px;gap:10px}.hero h1{font-size:clamp(42px,12vw,58px)}.hero-lede{font-size:14px}.hero-art{height:280px;margin-top:4px}.browser-card{width:88%;height:220px}.browser-content{padding:12px 20px}.mini-logo{font-size:35px;margin-bottom:7px}.mock-panels{margin-top:12px}.mock-panels b{height:30px}.floating-tag{bottom:10px;left:0}.art-caption{right:1px;top:10px}.section-heading h2,.about h2,.contact h2{font-size:36px}.project-card{grid-template-columns:1fr}.project-visual{min-height:240px}.project-info{padding:24px}.project-info h3{font-size:25px}.service-grid{grid-template-columns:1fr}.service-card{min-height:185px}.service-icon{margin-bottom:12px}.about{grid-template-columns:1fr;gap:28px}.about-mark{min-height:190px}.about-mark span{font-size:82px}.values{gap:12px}.values div{padding-left:10px}.values span{font-size:10px}.contact-inner{grid-template-columns:1fr;gap:25px}.contact-box{padding:23px}.site-footer{width:calc(100% - 34px);padding-block:22px;flex-wrap:wrap}.site-footer>p{order:3;width:100%;margin:0}.footer-brand .brand-mark{font-size:33px}.footer-brand .brand-text{font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+/* VISUAL DO PROJETO BELLA NAPOLI */
+.pizza-visual {
+    background:
+        radial-gradient(circle at center, #3b2417 0%, #17120f 70%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    min-height: 300px;
+}
+
+.pizza-title {
+    color: #f5e6c8;
+    font-family: Georgia, serif;
+    font-size: 3rem;
+    font-weight: bold;
+    line-height: 0.9;
+    text-align: center;
+    letter-spacing: 4px;
+}
+
+.pizza-title span {
+    color: #c99a45;
+}
+
+.pizza-title small {
+    display: block;
+    color: #e9d8b5;
+    font-family: Arial, sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    margin-top: 12px;
+}
+
+.pizza-symbol {
+    font-size: 3rem;
+    margin-top: 18px;
+}
+
+/* ESPAÇAMENTO ENTRE OS PROJETOS */
+.project-card + .project-card {
+    margin-top: 22px;
+}
+
+/* DETALHES DECORATIVOS DA BELLA NAPOLI */
+.pizza-visual::before,
+.pizza-visual::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(232, 184, 78, 0.18);
+    border-radius: 50%;
+    width: 350px;
+    height: 350px;
+    pointer-events: none;
+}
+
+.pizza-visual::after {
+    width: 260px;
+    height: 260px;
+}
+
+.pizza-title,
+.pizza-symbol {
+    position: relative;
+    z-index: 1;
+}
+
+/* DESTAQUE DE FOCO PARA TECLADO */
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--gold2);
+    outline-offset: 4px;
+}
+
+/* EFEITO DE HOVER NOS PROJETOS */
+.project-card {
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--gold);
+  box-shadow: 0 12px 35px rgba(232, 184, 78, 0.08);
+}
+
+/* DESTAQUE DOS LINKS AO PASSAR O MOUSE */
+.project-card a {
+  transition: color 0.3s ease;
+}
+
+.project-card a:hover {
+  color: var(--gold2);
+}
+
+/* DESTAQUE PARA NAVEGAÇÃO PELO TECLADO */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--gold2);
+  outline-offset: 4px;
+}
+
+/* RESPEITA A PREFERÊNCIA POR MENOS ANIMAÇÕES */
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .project-card a {
+    transition: none;
+  }
+
+  .project-card:hover {
+    transform: none;
+  }
+}
+
+/* EFEITO NOS CARDS DE SERVIÇOS */
+.service-card {
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    background 0.3s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--gold);
+  background: linear-gradient(
+    145deg,
+    rgba(232, 184, 78, 0.06),
+    rgba(255, 255, 255, 0.01)
+  );
+}
+
+/* ACESSIBILIDADE */
+@media (prefers-reduced-motion: reduce) {
+  .service-card {
+    transition: none;
+  }
+
+  .service-card:hover {
+    transform: none;
+  }
+}
+.button {transition:transform .3s,box-shadow .3s,background .3s,border-color .3s}
+button.button {font-family:inherit;cursor:pointer}
+.button-gold:hover {box-shadow:0 8px 25px #e8b84e38}
+.button-outline:hover {border-color:var(--gold);background:#e8b84e0f}
+@media (prefers-reduced-motion:no-preference) and (hover:hover){
+  .button:hover {transform:translateY(-3px)}
+}
+@media (prefers-reduced-motion:reduce){.button:hover{transform:none}}
+.skip,.sr {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.skip:focus {position:fixed;inset:12px auto auto 12px;z-index:9999;clip-path:none;width:auto;height:auto;background:#151515;color:white;padding:12px}
+.section-wrap > *, .project-card > *, .service-grid > * {min-width:0}
+h1,h2,h3,.button {overflow-wrap:anywhere}
+@media(max-width:680px){
+ .main-nav.open {max-height:calc(100dvh - 80px);overflow:auto}
+ .menu-toggle {min-width:44px;min-height:44px}
+ .button {max-width:100%;text-align:center}
+}
+@media(max-width:380px){
+ .hero h1 {font-size:10.5vw}
+ .contact h2,.about h2,.section-heading h2 {font-size:31px}
+ .site-footer {gap:16px}
+}
