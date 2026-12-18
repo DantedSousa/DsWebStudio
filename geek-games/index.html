@@ -1,9 +1,11 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c0c16"><title>Geek&Games • Controle de sessões</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c0c16"><title>Geek&Games • Controle de sessões</title><link rel="stylesheet" href="style.css?v=2"><script defer src="app.js?v=2"></script></head>
 <body>
 <header><nav><strong><svg width="38" height="33" viewBox="0 0 38 32" aria-hidden="true"><path fill="#ad8bff" d="M7 4h8v3h8V4h8v4h4v8h3v12h-9v-4h-4v-3H13v3H9v4H0V16h3V8h4z"/><path stroke="#151426" stroke-width="3" d="M6 15h10m-5-5v10"/><path fill="#19112b" d="M24 15h4v4h-4zm5-5h4v4h-4z"/></svg>Geek<i>&amp;</i>Games</strong><span class="demo">DEMO</span><span class="grow"></span><span id="clock"></span><button id="download" title="Exportar o dia em CSV"><b>↓</b> Exportar</button></nav></header>
 <main>
 <section class="hero"><div class="eyebrow">▰ ▰ ▰ &nbsp; PAINEL DA LOCADORA</div><h1>Controle de sessões</h1><button class="primary" id="add"><b>＋</b> Nova sessão</button></section>
+<div class="row stations"><h2>TVs agora</h2><span class="grow"></span><button id="settings">TVs e preços</button></div>
+<div id="tvGrid"></div>
 <div class="row dates"><h2 id="dayTitle">Hoje</h2><span class="grow"></span><button id="prev" aria-label="Dia anterior">‹</button><input type="date" aria-label="Data das sessões" id="day" required><button id="next" aria-label="Dia seguinte">›</button><button id="today">Hoje</button></div>
 <button id="elsewhere" style="margin-bottom:12px" hidden></button><div class="numbers">
 <section><span>TVs em uso</span><strong id="active">0</strong><em>▶</em></section>
@@ -16,14 +18,27 @@
 <footer><span>Demonstração • Dados salvos apenas neste navegador.</span><a href="../">DS WebStudio ↗</a></footer>
 </main>
 <dialog id="editor"><form id="form"><div class="row"><h2 id="heading"></h2><span class="grow"></span><button type="button" id="close" aria-label="Fechar">×</button></div>
-<div class="pair"><label>TV<input id="tv" type="number" min="1" max="999" required placeholder="Ex. 1"></label><label>Data de início<input id="date" type="date" required></label>
+<div class="pair"><label>TV<select id="tv" required></select></label><label>Data de início<input id="date" type="date" required></label>
 <label>Hora inicial<input type="time" id="start" required></label><label>Hora final<input type="time" id="end"></label></div>
 <div class="row"><small id="duration"></small><span class="grow"></span><button id="now" type="button">Encerrar agora</button></div>
+<div class="pair"><label>Jogadores<select id="players"><option value="1">1 jogador</option><option value="2">2 jogadores</option></select></label><label>Cobrança<select id="method"><option value="auto">Automática</option><option value="manual">Manual</option></select></label></div>
+<p id="rate"></p>
 <label>Valor do jogo (R$)<input id="price" inputmode="decimal" placeholder="0,00"></label>
 <label>Observações<textarea id="obs" maxlength="400" placeholder="Ex. Segundo controle"></textarea></label>
 <div class="pair"><label>Guloseimas<input id="snacks" maxlength="200" placeholder="Ex. 2 balas e 1 suco"></label><label>Valor das guloseimas (R$)<input id="extra" inputmode="decimal" placeholder="0,00"></label></div>
 <div class="row total">Total da sessão<strong id="sum"></strong></div>
 <p id="error" role="alert"></p><div class="row"><button id="del" type="button">Excluir</button><span class="grow"></span><button class="primary" id="save">Salvar sessão</button></div></form></dialog>
+<dialog id="config"><form id="preferences">
+<div class="row"><h2>TVs e preços</h2><span class="grow"></span><button type="button" id="dismiss" aria-label="Fechar">×</button></div>
+<p class="hint">As alterações valem para novas sessões neste navegador. As sessões já abertas mantêm a tarifa original.</p>
+<h3>Consoles e preços por hora</h3><div id="models"></div>
+<button type="button" id="plusModel">＋ Novo console</button>
+<div class="pair"><label>Adicional da dupla (R$)<input id="fee" inputmode="decimal" required></label><label>Aplicar adicional<select id="rule"><option value="session">Por sessão</option><option value="minute">Por hora proporcional</option><option value="hour">Por hora iniciada</option></select></label></div>
+<label>Cobrança do jogo<select id="billing"><option value="minute">Proporcional aos minutos</option><option value="hour">Por hora iniciada</option><option value="manual">Valor combinado</option></select></label>
+<h3>Console de cada TV</h3><div id="assign"></div>
+<div class="row"><button type="button" id="plusTV">＋ TV</button><button type="button" id="minusTV">Remover última TV</button></div>
+<p role="alert" id="warning"></p><button class="primary" id="apply">Salvar configurações</button>
+</form></dialog>
 <div id="notice" role="status"></div>
 </body></html>
 
