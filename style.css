@@ -171,3 +171,19 @@ h1,h2,h3,.button {overflow-wrap:anywhere}
  .contact h2,.about h2,.section-heading h2 {font-size:31px}
  .site-footer {gap:16px}
 }
+
+.shot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:270px;text-align:center;color:white;font:bold clamp(30px,4vw,65px) Arial;letter-spacing:.06em;text-shadow:0 3px 18px #000;background:linear-gradient(#0004,#0009),url(barbearia/p0.jpg) center/cover}
+.shot small{font:bold 11px Arial;letter-spacing:5px;margin-top:8px}
+.shot.pizza{font:bold italic clamp(40px,5vw,76px) Georgia;letter-spacing:-.06em;background:linear-gradient(#390c0066,#210700a8),url(pizzaria/p3.jpg) 75% center/cover}
+.shot:focus-visible{outline-offset:-5px}
+.contact-box .direct{margin:18px 0 0;overflow-wrap:anywhere}
+.direct a{text-decoration:underline;color:var(--gold2)}
+#contact-button{white-space:normal;height:auto;min-height:52px;padding:14px 18px}
+
+.hero-art{position:relative;isolation:isolate}
+.showcase{position:absolute;width:82%;border:1px solid #c4975266;overflow:hidden;border-radius:12px;box-shadow:0 18px 40px #0009;transition:transform .28s}
+.showcase img{display:block;width:100%}
+.cut{left:1%;top:1%;transform:rotate(-5deg)}
+.pie{right:1%;bottom:0;transform:rotate(5deg);width:68%}
+.showcase:is(:hover,:focus-visible){transform:rotate(0) scale(1.04);z-index:2}
+@media(max-width:680px){.hero-art{height:75vw;max-height:390px}.hero h1{font-size:clamp(34px,10vw,54px)}}

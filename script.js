@@ -29,40 +29,6 @@ if (yearElement) {
   yearElement.textContent = new Date().getFullYear();
 }
 
-// CONTATO VIA WHATSAPP
-// Configure somente um número comercial autorizado.
-const whatsappNumber = "";
-
-const contactButton = document.querySelector("#contact-button");
-const contactHint = document.querySelector("#contact-hint");
-
-if (contactButton && contactHint) {
-  if (/^[1-9]\d{7,14}$/.test(whatsappNumber)) {
-    document.querySelector("#intro").textContent = "Conte um pouco sobre seu negócio e o site que você gostaria de criar.";
-    const link = document.createElement("a");
-    link.className = contactButton.className;
-    link.id = contactButton.id;
-    link.setAttribute("aria-describedby", "contact-hint");
-    link.append(...contactButton.childNodes);
-    contactButton.replaceWith(link);
-    const message = encodeURIComponent(
-      "Olá! Conheci a Ds WebStudio e gostaria de conversar sobre um site para meu negócio."
-    );
-
-    link.href = `https://wa.me/${whatsappNumber}?text=${message}`;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-
-    contactHint.textContent = "Você será direcionado ao WhatsApp.";
-  } else {
-    contactButton.addEventListener("click", (event) => {
-      event.preventDefault();
-
-      contactHint.textContent =
-        "Demonstração: o contato comercial ainda não foi configurado.";
-    });
-  }
-}
 function closeMenu() {
   if (mainNav.classList.contains("open")) menuToggle.click();
 }
