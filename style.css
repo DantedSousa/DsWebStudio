@@ -197,3 +197,6 @@ body{background:radial-gradient(ellipse 70% 610px at 80% 145px,#46132066,transpa
 .nav-cta{border-color:var(--neon);background:#ff17460d}
 .nav-cta:hover{background:#461320;color:#fff}
 .hero h1 em{color:#ff4267;text-shadow:0 0 34px #ff174633}
+
+.shot.geek{background:linear-gradient(#10083242,#100832aa),url(geek-games/noite.png) 83% center/cover;font:bold clamp(30px,4.5vw,60px) Arial;letter-spacing:-.06em;text-shadow:0 2px 12px #100531}
+.shot.geek small{font-size:10px;letter-spacing:3px;color:#efe5ff}
