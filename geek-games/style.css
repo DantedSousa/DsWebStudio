@@ -66,3 +66,13 @@ td:first-child small{max-width:115px;white-space:normal;overflow-wrap:anywhere}
 .choices input:checked+span:before{content:'✓ '}
 .choices input:focus-visible+span{outline:2px solid white;outline-offset:2px}
 @media(max-width:620px){.closing{padding:15px}.closing h2{font-size:16px}#payments{grid-template-columns:1fr}#payments>div{grid-template-columns:1fr 1fr;align-items:center;gap:0}#payments strong{text-align:right;grid-area:1/2/3/3;font-size:18px}#payments small{font-size:11px}.choices span{font-size:13px}}
+
+.choices{grid-template-columns:repeat(4,minmax(0,1fr))}
+#split{padding:12px;border:1px solid #423959;background:#11111e;border-radius:12px;margin:7px 0}
+#split p{font-size:13px;color:#cbc4e8;margin:0 0 12px}
+.portion{display:grid;grid-template-columns:1fr 1.3fr auto;align-items:center;gap:8px;margin:8px 0}
+.portion label{margin:0}.portion input{font-size:16px;padding:10px;width:100%;color:#fff}
+.portion button{padding:11px 9px;font-size:12px}.portion button:disabled{opacity:.5;cursor:default}
+#balance{border-top:1px solid #39364e;padding-top:10px;margin-top:12px;color:#ffbe90;font-weight:600;text-align:right}
+#balance.matched{color:#61eabe}
+@media(max-width:470px){.choices{grid-template-columns:1fr 1fr;gap:5px}.choices label{margin:2px 0}.choices{margin:10px 0}#split{padding:9px}.portion{gap:5px}.portion button{padding:11px 5px}.portion label{font-size:13px}.portion input{padding:9px 5px}}

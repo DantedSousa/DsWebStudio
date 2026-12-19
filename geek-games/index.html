@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c0c16"><title>Geek&Games • Controle de sessões</title><link rel="stylesheet" href="style.css?v=5"><script defer src="app.js?v=5"></script></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c0c16"><title>Geek&Games • Controle de sessões</title><link rel="stylesheet" href="style.css?v=6"><script defer src="app.js?v=6"></script></head>
 <body>
 <header><nav><strong><svg width="38" height="33" viewBox="0 0 38 32" aria-hidden="true"><path fill="#ad8bff" d="M7 4h8v3h8V4h8v4h4v8h3v12h-9v-4h-4v-3H13v3H9v4H0V16h3V8h4z"/><path stroke="#151426" stroke-width="3" d="M6 15h10m-5-5v10"/><path fill="#19112b" d="M24 15h4v4h-4zm5-5h4v4h-4z"/></svg>Geek<i>&amp;</i>Games</strong><span class="demo">DEMO</span><span class="grow"></span><span id="clock"></span><button id="download" title="Exportar o dia em CSV"><b>↓</b> Exportar</button></nav></header>
 <main>
@@ -34,7 +34,12 @@
 <div id="receipt"></div><div class="row">Subtotal <span class="grow"></span><b id="subtotal"></b></div></section>
 <div class="row total"><span id="sumLabel">Total da sessão</span><strong id="sum"></strong></div>
 <fieldset id="paybox" hidden><legend>Forma de pagamento</legend>
-<div class="choices"><label><input type="radio" name="payment" value="Dinheiro"><span>Dinheiro</span></label><label><input type="radio" name="payment" value="Pix"><span>Pix</span></label><label><input type="radio" name="payment" value="Cartão"><span>Cartão</span></label></div>
+<div class="choices"><label><input type="radio" name="payment" value="Dinheiro"><span>Dinheiro</span></label><label><input type="radio" name="payment" value="Pix"><span>Pix</span></label><label><input type="radio" name="payment" value="Cartão"><span>Cartão</span></label><label><input type="radio" name="payment" value="Dividido"><span>Dividir</span></label></div>
+<div id="split" hidden>
+<p>Informe os valores em reais. Use duas ou três formas de pagamento.</p>
+<div id="parts"></div>
+<div id="balance" role="status"></div>
+</div>
 <small>Selecione como o cliente pagou. O painel apenas registra o recebimento.</small></fieldset>
 <p id="error" role="alert"></p><div class="row"><button id="del" type="button">Excluir</button><span class="grow"></span><button class="primary" id="save">Salvar sessão</button></div></form></dialog>
 <dialog id="config"><form id="preferences">
