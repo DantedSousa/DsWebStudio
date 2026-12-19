@@ -257,7 +257,35 @@ function received(r,name){
  if(method===divided)return r.parts[name]||0
  return method===name?r.price+r.extra:0
 }
+function cashState(r){
+ const mode=$('form').elements.payment.value
+ const due=mode==='Dinheiro'?r.price+r.extra:mode===divided?splitValues()[0]:0
+ const tender=cents($('tender').value)
+ return {due,tender,change:tender-due}
+}
+function showChange(r){
+ const {due,change}=cashState(r)
+ const hidden=$('paybox').hidden||!(due>0)||!Number.isSafeInteger(due)
+ $('cashBox').hidden=hidden
+ $('tender').disabled=hidden
+ if(hidden)return
+ $('cashDue').textContent=cash(due)
+ const buttons=[due,...[500,1000,2000,5000,10000,20000].filter(n=>n>due).slice(0,3)]
+ const html=buttons.map((n,i)=>'<button type="button" data-note="'+n+'">'+(i?'R$ '+n/100:'Valor exato')+'</button>').join('')
+ if($('notes').innerHTML!==html)$('notes').innerHTML=html
+ const empty=!$('tender').value.trim()
+ $('change').classList.toggle('short',!empty&&!(change>=0))
+ $('change').textContent=empty?'Troco: —':!Number.isSafeInteger(change)?'Confira o valor recebido.':change<0?'Faltam '+cash(-change):'Troco: '+cash(change)
+}
+$('notes').onclick=e=>{
+ if(!e.target.dataset.note)return
+ $('tender').value=number(Number(e.target.dataset.note));update()
+}
 function paymentDetail(r){
+ const label=paymentLabel(r)
+ return r.tender==null?label:label+'<br>Recebido em dinheiro: '+cash(r.tender)+'<br>Troco: '+cash(r.change)
+}
+function paymentLabel(r){
  if(paymentName(r)!==divided)return paymentName(r)
  return methods.filter(m=>received(r,m)>0).map(m=>m+' '+cash(received(r,m))).join('<br>')
 }
@@ -313,6 +341,7 @@ function update(){
  const r=read();if(!sale)recalc(r)
  $('paybox').hidden=$('paybox').disabled=!r.end||r.price+r.extra===0&&!sale
  showSplit(r)
+ showChange(r)
  $('sum').textContent=Number.isFinite(r.price+r.extra)?cash(r.price+r.extra):'—'
  $('duration').textContent=r.start&&r.date?(r.end?'Duração '+duration(r)+(r.end<r.start?' • dia seguinte':''):'Em jogo • '+duration(r)):''
  $('save').textContent=sale?(editing?'Salvar venda':'Finalizar venda'):r.end?'Salvar e encerrar':'Salvar sessão'
@@ -335,6 +364,7 @@ function openSession(r=null,finish=false,tv,standalone=false){
  editing=r?.id||null;seen=JSON.stringify(r)
  $('form').reset();$('heading').textContent=finish?'Encerrar sessão':r?'Editar sessão':'Nova sessão'
  methods.forEach((name,i)=>$(partId(i)).value=r?.parts?.[name]?number(r.parts[name]):'')
+ $('tender').value=r?.tender!=null?number(r.tender):''
  $('del').hidden=!r
  $('form').elements.payment.value=r?.payment||''
  if(sale){
@@ -374,6 +404,14 @@ function commit(remove=false){
  if(issue)return fail(issue)
  r.parts=Object.fromEntries(methods.map((name,i)=>[name,amounts[i]]))
  }else if(!methods.includes(r.payment))return fail('Selecione Dinheiro, Pix, Cartão ou Dividir para concluir.')
+ const due=received(r,'Dinheiro')
+ if(due>0){
+ const tender=cents($('tender').value)
+ if(!$('tender').value.trim())return fail('Informe o dinheiro recebido ou toque em Valor exato.')
+ if(!Number.isSafeInteger(tender))return fail('Confira o dinheiro recebido.')
+ if(tender<due)return fail('Faltam '+cash(due-tender)+' em dinheiro.')
+ r.tender=tender;r.change=tender-due
+ }
  }
  next.push({...r,id:editing||crypto.randomUUID()})
  }
@@ -397,7 +435,7 @@ for(const [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>{const d=new Date
 $('download').onclick=()=>{
  const day=daily();if(!day.length)return toast('Nenhum movimento para exportar neste dia.')
  const quote=v=>'"'+String(v).replace(/^(?=[=+@-])/,"'").replaceAll('"','""')+'"'
- const lines=[['Data','Tipo','TV','Console','Jogadores','Tarifa por hora','Início','Data final','Fim','Jogo (R$)','Obs.','Guloseimas','Extras (R$)','Total (R$)','Pagamento',...methods.map(m=>m+' (R$)')],...day.map(o=>{const r={...o,price:cost(o)};return [r.date,r.sale?'Venda avulsa':'Sessão',r.tv||'',r.plan?.name||'',r.sale?'':r.players||1,r.plan?number(r.plan.rate):'',r.start,r.sale?'':r.end?date(end(r)):'',r.sale?'':r.end||'Em jogo',number(r.price),r.obs,r.snacks,number(r.extra),number(r.price+r.extra),paymentName(r),...methods.map(m=>number(received(r,m)))]})]
+ const lines=[['Data','Tipo','TV','Console','Jogadores','Tarifa por hora','Início','Data final','Fim','Jogo (R$)','Obs.','Guloseimas','Extras (R$)','Total (R$)','Pagamento',...methods.map(m=>m+' (R$)'),'Dinheiro recebido (R$)','Troco (R$)'],...day.map(o=>{const r={...o,price:cost(o)};return [r.date,r.sale?'Venda avulsa':'Sessão',r.tv||'',r.plan?.name||'',r.sale?'':r.players||1,r.plan?number(r.plan.rate):'',r.start,r.sale?'':r.end?date(end(r)):'',r.sale?'':r.end||'Em jogo',number(r.price),r.obs,r.snacks,number(r.extra),number(r.price+r.extra),paymentName(r),...methods.map(m=>number(received(r,m))),r.tender==null?'':number(r.tender),r.change==null?'':number(r.change)]})]
  const paid=day.filter(r=>r.end&&r.price+r.extra>0)
  lines.push([],['Fechamento',$('day').value],['Pagamento','Lançamentos','Valor (R$)'],...totals(paid).map(g=>[g.name,g.count,number(g.value)]),['Total',paid.length,number(paid.reduce((sum,r)=>sum+r.price+r.extra,0))])
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Geek-Games-'+$('day').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)

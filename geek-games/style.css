@@ -76,3 +76,12 @@ td:first-child small{max-width:115px;white-space:normal;overflow-wrap:anywhere}
 #balance{border-top:1px solid #39364e;padding-top:10px;margin-top:12px;color:#ffbe90;font-weight:600;text-align:right}
 #balance.matched{color:#61eabe}
 @media(max-width:470px){.choices{grid-template-columns:1fr 1fr;gap:5px}.choices label{margin:2px 0}.choices{margin:10px 0}#split{padding:9px}.portion{gap:5px}.portion button{padding:11px 5px}.portion label{font-size:13px}.portion input{padding:9px 5px}}
+
+#cashBox{border:1px solid #33635d;background:#122527;padding:13px;border-radius:12px;margin:10px 0}
+#cashBox .row{font-size:14px;color:#cce9e5;flex-wrap:wrap}
+#cashBox input{background:#101b21;border-color:#3c575f}
+#notes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#notes button{padding:9px 10px;border-color:#385854;background:#203936;color:#d1fcf3;font-size:13px}
+#notes button:hover{border-color:#61eabe}
+#change{font-weight:700;color:#61eabe;font-size:20px;padding-top:9px;border-top:1px solid #335354}
+#change.short{font-size:15px;color:#ffb99c}
