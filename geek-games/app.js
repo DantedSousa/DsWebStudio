@@ -222,7 +222,23 @@ function saveCount(db,next,remove,fail){
  persist({sessions:next,products:db.products});return true
 }
 
-function daily(){return data.filter(r=>r.date===$('day').value).sort((a,b)=>Number(!!a.end)-Number(!!b.end)||start(b)-start(a))}
+const methods=['Dinheiro','Pix','Cartão']
+const paymentName=r=>!r.end?'Em aberto':r.price+r.extra===0?'Sem cobrança':methods.includes(r.payment)?r.payment:'Não informado'
+const businessDate=r=>r.end&&!r.sale?date(end(r)):r.date
+function totals(closed){
+ const groups=methods.concat('Não informado').map(name=>{
+ const entries=closed.filter(r=>paymentName(r)===name)
+ return {name,count:entries.length,value:entries.reduce((sum,r)=>sum+r.price+r.extra,0)}
+ })
+ return groups.filter((g,i)=>i<3||g.count)
+}
+function closing(closed){
+ const groups=totals(closed)
+ $('closeDate').textContent=$('day').value.split('-').reverse().join('/')
+ $('payments').innerHTML=groups.map(g=>'<div><span>'+g.name+'</span><strong>'+cash(g.value)+'</strong><small>'+g.count+(g.count===1?' lançamento':' lançamentos')+'</small></div>').join('')
+ $('oldPayments').hidden=groups.length===3
+}
+function daily(){return data.filter(r=>businessDate(r)===$('day').value).sort((a,b)=>Number(!!a.end)-Number(!!b.end)||start(b)-start(a))}
 function render(){
  mapTVs()
  const d=$('day').value||today();$('day').value=d
@@ -231,13 +247,14 @@ function render(){
 
  $('done').textContent=closed.filter(r=>!r.sale).length
  $('snackSum').textContent=cash(closed.reduce((s,r)=>s+r.extra,0))
+ closing(closed)
  $('amount').textContent=cash(closed.reduce((s,r)=>s+r.price+r.extra,0))
  $('active').textContent=live.length;const other=live.filter(r=>r.date!==d)
  $('elsewhere').hidden=!other.length
  if(other.length){$('elsewhere').textContent='TV '+other[0].tv+' em jogo desde '+start(other[0]).toLocaleDateString('pt-BR')+' • Ver sessão ↗';$('elsewhere').onclick=()=>openSession(other[0])}
  Array.from($('filters').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===filter)))
  $('rows').innerHTML=list.map(o=>{const r={...o,price:cost(o)};return '<tr>'+[
- r.sale?'<span class="counter">Avulsa</span>':'TV '+pad(r.tv)+'<small>'+esc(r.plan?.name||'')+(r.players===2?' · Dupla':'')+'</small>',r.sale?r.start:r.start+'<small>'+duration(r)+'</small>',r.sale?'—':r.end?r.end+(r.end<r.start?' <small>+1 dia</small>':''):'<span class="on">● Em jogo</span>',r.sale?'—':cash(r.price),esc(r.obs||'—'),esc(r.snacks||'—')+(r.extra?'<small>'+cash(r.extra)+'</small>':''),'<strong>'+cash(r.price+r.extra)+'</strong>',
+ r.sale?'<span class="counter">Avulsa</span>':'TV '+pad(r.tv)+'<small>'+esc(r.plan?.name||'')+(r.players===2?' · Dupla':'')+'</small>',r.sale?r.start:r.start+'<small>'+(businessDate(r)!==r.date?'Dia anterior · ':'')+duration(r)+'</small>',r.sale?'—':r.end?r.end:'<span class="on">● Em jogo</span>',r.sale?'—':cash(r.price),esc(r.obs||'—'),esc(r.snacks||'—')+(r.extra?'<small>'+cash(r.extra)+'</small>':''),'<strong>'+cash(r.price+r.extra)+'</strong><small>'+paymentName(r)+'</small>',
  '<button data-edit="'+r.id+'">Editar</button>'+(!r.end?'<button class="finish" data-finish="'+r.id+'">Encerrar</button>':'')
  ].map((v,i)=>'<td data-title="'+titles[i]+'">'+v+'</td>').join('')+'</tr>'}).join('')
  $('empty').innerHTML=list.length?'':day.length?'<strong>Nenhum registro neste filtro.</strong>':'<strong>Nenhum registro neste dia</strong><p>Abra uma sessão ou registre uma venda no balcão.</p><button id="first">＋ Registrar sessão</button>'
@@ -258,6 +275,7 @@ function read(){
 }
 function update(){
  const r=read();if(!sale)recalc(r)
+ $('paybox').hidden=$('paybox').disabled=!r.end||r.price+r.extra===0&&!sale
  $('sum').textContent=Number.isFinite(r.price+r.extra)?cash(r.price+r.extra):'—'
  $('duration').textContent=r.start&&r.date?(r.end?'Duração '+duration(r)+(r.end<r.start?' • dia seguinte':''):'Em jogo • '+duration(r)):''
  $('save').textContent=sale?(editing?'Salvar venda':'Finalizar venda'):r.end?'Salvar e encerrar':'Salvar sessão'
@@ -280,6 +298,7 @@ function openSession(r=null,finish=false,tv,standalone=false){
  editing=r?.id||null;seen=JSON.stringify(r)
  $('form').reset();$('heading').textContent=finish?'Encerrar sessão':r?'Editar sessão':'Nova sessão'
  $('del').hidden=!r
+ $('form').elements.payment.value=r?.payment||''
  if(sale){
  $('heading').textContent=r?'Editar venda avulsa':'Venda avulsa'
  $('saleHint').textContent=r?'Venda de '+start(r).toLocaleDateString('pt-BR')+' às '+r.start:'Selecione os produtos. Ao finalizar, o valor entra no faturamento de hoje e as unidades saem do estoque.'
@@ -310,10 +329,14 @@ function commit(remove=false){
  if(start(r)>Date.now()||r.end&&end(r)>Date.now())return fail('Confira os horários. O fim anterior ao início conta como dia seguinte.')
  if(next.some(x=>x.tv===r.tv&&start(r)<Math.max(+end(x),+start(x)+1000)&&start(x)<Math.max(+end(r),+start(r)+1000)))return fail('Essa TV já tem uma sessão nesse horário. Confira o início e o fim.')
  }
+ if(r.end&&r.price+r.extra>0){
+ r.payment=$('form').elements.payment.value
+ if(!methods.includes(r.payment))return fail('Selecione Dinheiro, Pix ou Cartão para concluir.')
+ }
  next.push({...r,id:editing||crypto.randomUUID()})
  }
  if(!saveCount(db,next,remove,fail))return
- if(!remove)$('day').value=r.date
+ if(!remove)$('day').value=businessDate(r)
  $('editor').close();filter=0;render();toast(sale?(remove?'Venda cancelada. Estoque devolvido.':'Venda salva • '+cash(r.extra)):remove?'Sessão excluída.':r.end?'Sessão encerrada • '+cash(r.price+r.extra):'Sessão salva.')
 }
 $('sale').onclick=()=>openSession(null,false,null,true)
@@ -332,7 +355,9 @@ for(const [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>{const d=new Date
 $('download').onclick=()=>{
  const day=daily();if(!day.length)return toast('Nenhum movimento para exportar neste dia.')
  const quote=v=>'"'+String(v).replace(/^(?=[=+@-])/,"'").replaceAll('"','""')+'"'
- const lines=[['Data','Tipo','TV','Console','Jogadores','Tarifa por hora','Início','Data final','Fim','Jogo (R$)','Obs.','Guloseimas','Extras (R$)','Total (R$)'],...day.map(o=>{const r={...o,price:cost(o)};return [r.date,r.sale?'Venda avulsa':'Sessão',r.tv||'',r.plan?.name||'',r.sale?'':r.players||1,r.plan?number(r.plan.rate):'',r.start,r.sale?'':r.end?date(end(r)):'',r.sale?'':r.end||'Em jogo',number(r.price),r.obs,r.snacks,number(r.extra),number(r.price+r.extra)]})]
+ const lines=[['Data','Tipo','TV','Console','Jogadores','Tarifa por hora','Início','Data final','Fim','Jogo (R$)','Obs.','Guloseimas','Extras (R$)','Total (R$)','Pagamento'],...day.map(o=>{const r={...o,price:cost(o)};return [r.date,r.sale?'Venda avulsa':'Sessão',r.tv||'',r.plan?.name||'',r.sale?'':r.players||1,r.plan?number(r.plan.rate):'',r.start,r.sale?'':r.end?date(end(r)):'',r.sale?'':r.end||'Em jogo',number(r.price),r.obs,r.snacks,number(r.extra),number(r.price+r.extra),paymentName(r)]})]
+ const paid=day.filter(r=>r.end&&r.price+r.extra>0)
+ lines.push([],['Fechamento',$('day').value],['Pagamento','Lançamentos','Valor (R$)'],...totals(paid).map(g=>[g.name,g.count,number(g.value)]),['Total',paid.length,number(paid.reduce((sum,r)=>sum+r.price+r.extra,0))])
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Geek-Games-'+$('day').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 $('day').value=today();load();window.addEventListener('storage',load)

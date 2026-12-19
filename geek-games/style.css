@@ -46,3 +46,23 @@ td:first-child small{max-width:115px;white-space:normal;overflow-wrap:anywhere}
 #saleHint:not([hidden])~.basket #receipt{margin-top:12px}
 @media(max-width:700px){.actions{gap:7px}.actions button,#sale{padding:12px 9px;font-size:13px}.actions b{margin-right:0;font-size:15px}#filters button{padding:8px 2px;font-size:12px}.numbers em{right:6px;width:21px;font-size:12px}.numbers span{font-size:11px}}
 @media(max-width:370px){.actions{flex-wrap:wrap}.actions button,#sale{padding:11px 7px;font-size:12px}.actions b{display:none}#filters{display:grid;grid-template-columns:1fr 1fr}#editor #del,#editor #save{padding:10px 7px;font-size:12px}}
+
+.closing{padding:19px 22px;border:1px solid #2c2b3f;background:#151522;border-radius:16px;margin-top:20px}
+.closing h2{font-size:19px}#closeDate{font-size:13px}
+#payments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:15px;gap:12px}
+#payments>div{border-left:3px solid #61eabe;padding-left:14px;display:grid;gap:3px}
+#payments>div:nth-child(2){border-color:#74ceff}
+#payments>div:nth-child(3){border-color:#b699ff}
+#payments>div:nth-child(4){border-color:#ffb67d}
+#payments span{font-size:14px;color:#d3d1e4}#payments strong{font-size:21px;overflow-wrap:anywhere}
+#payments small,#paybox small{font-size:12px}#oldPayments:not([hidden]){display:block;margin-top:12px;color:#ffcb9d}
+#paybox{padding:0;border:none;min-width:0;margin:14px 0}
+#paybox legend{font-weight:600;padding:0}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.choices label{position:relative;margin:9px 0 5px;cursor:pointer}
+.choices input{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}
+.choices span{display:block;text-align:center;border-radius:10px;border:1px solid #494662;padding:12px 0;font-weight:600;background:#1b1b2c}
+.choices input:checked+span{background:#3a3058;color:#efe6ff;border-color:#be9cff}
+.choices input:checked+span:before{content:'✓ '}
+.choices input:focus-visible+span{outline:2px solid white;outline-offset:2px}
+@media(max-width:620px){.closing{padding:15px}.closing h2{font-size:16px}#payments{grid-template-columns:1fr}#payments>div{grid-template-columns:1fr 1fr;align-items:center;gap:0}#payments strong{text-align:right;grid-area:1/2/3/3;font-size:18px}#payments small{font-size:11px}.choices span{font-size:13px}}
