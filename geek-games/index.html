@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c0c16"><title>Geek&Games • Controle de sessões</title><link rel="stylesheet" href="style.css?v=7"><script defer src="app.js?v=7"></script></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c0c16"><title>Geek&Games • Controle de sessões</title><link rel="stylesheet" href="style.css?v=8"><script defer src="app.js?v=8"></script></head>
 <body>
 <header><nav><strong><svg width="38" height="33" viewBox="0 0 38 32" aria-hidden="true"><path fill="#ad8bff" d="M7 4h8v3h8V4h8v4h4v8h3v12h-9v-4h-4v-3H13v3H9v4H0V16h3V8h4z"/><path stroke="#151426" stroke-width="3" d="M6 15h10m-5-5v10"/><path fill="#19112b" d="M24 15h4v4h-4zm5-5h4v4h-4z"/></svg>Geek<i>&amp;</i>Games</strong><span class="demo">DEMO</span><span class="grow"></span><span id="clock"></span><button id="download" title="Exportar o dia em CSV"><b>↓</b> Exportar</button></nav></header>
 <main>
@@ -13,7 +13,9 @@
 <section><span>Guloseimas</span><strong id="snackSum">R$ 0,00</strong><em>✦</em></section>
 <section><span>Faturamento</span><strong id="amount">R$ 0,00</strong><em>$</em></section></div>
 <section class="closing" aria-label="Fechamento do dia"><div class="row"><h2>Fechamento do dia</h2><span class="grow"></span><small id="closeDate"></small></div>
-<div id="payments"></div><small id="oldPayments" hidden>Há lançamentos antigos sem forma de pagamento. Use Editar no movimento do dia para classificá-los.</small></section>
+<div id="payments"></div><small id="oldPayments" hidden>Há lançamentos antigos sem forma de pagamento. Use Editar no movimento do dia para classificá-los.</small>
+<section id="drawer"><div class="row"><h2>Caixa</h2><span id="drawerStatus"></span><span class="grow"></span><div id="drawerActions"></div></div>
+<div id="drawerAmounts"></div><p id="drawerMessage" role="status"></p></section></section>
 <section class="book"><div class="row tools"><h2>Movimento do dia</h2><span class="grow"></span><div id="filters"><button aria-pressed="true">Todas</button><button aria-pressed="false">Em jogo</button><button aria-pressed="false">Encerradas</button><button aria-pressed="false">Avulsas</button></div></div>
 <table><thead><tr><th>Origem</th><th>Horário</th><th>Hora final</th><th>Valor do jogo</th><th>Obs.</th><th>Guloseimas</th><th>Total</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table>
 <div id="empty"></div></section>
@@ -67,6 +69,12 @@
 <div class="pair"><label>Preço unitário (R$)<input id="unit" required inputmode="decimal" placeholder="0,00"></label><label>Estoque disponível<input id="stockQty" type="number" step="1" min="0" max="999999" required placeholder="Unidades"></label></div>
 <p class="hint">Informe o saldo disponível agora. O preço de itens já lançados será mantido.</p><p id="productError" role="alert"></p>
 <div class="row"><button type="button" id="cancelProduct">Cancelar</button><span class="grow"></span><button class="primary">Salvar produto</button></div></form></dialog>
+<dialog id="drawerDialog"><form id="drawerForm">
+<h2 id="drawerTitle"></h2><p class="hint" id="drawerInfo"></p>
+<label id="drawerField"><span id="drawerLabel"></span><input id="drawerValue" placeholder="0,00" inputmode="decimal" autocomplete="off"></label>
+<p id="checkCount" role="status"></p><p id="drawerError" role="alert"></p>
+<div class="row"><button type="button" id="drawerCancel">Cancelar</button><span class="grow"></span><button class="primary" id="drawerConfirm"></button></div>
+</form></dialog>
 <div id="notice" role="status"></div>
 </body></html>
 

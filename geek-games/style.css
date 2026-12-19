@@ -85,3 +85,15 @@ td:first-child small{max-width:115px;white-space:normal;overflow-wrap:anywhere}
 #notes button:hover{border-color:#61eabe}
 #change{font-weight:700;color:#61eabe;font-size:20px;padding-top:9px;border-top:1px solid #335354}
 #change.short{font-size:15px;color:#ffb99c}
+
+#drawer{border-top:1px solid #36354a;margin-top:20px;padding-top:16px}
+#drawer .row,#drawerForm .row{flex-wrap:wrap}
+#drawerStatus{font-size:13px;background:#222334;padding:5px 10px;border-radius:8px}
+#drawerActions{display:flex;gap:8px;flex-wrap:wrap}
+#drawerActions button,#drawerForm button{padding:11px 14px}
+#drawerAmounts:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0;background:#10101d;padding:14px;border-radius:12px;font-size:13px;color:#b9b8cf}
+#drawerAmounts strong{display:block;font-size:19px;color:#faf9ff;overflow-wrap:anywhere}
+#drawerMessage{margin:12px 0 0;white-space:normal}
+#drawerError,.difference{color:#ffb78a}
+#checkCount,#drawerMessage:not(.hint){font-size:18px;font-weight:700}
+@media(max-width:580px){#drawerActions{width:100%}#drawerActions button{flex:1;font-size:13px;padding:11px 6px}#drawerAmounts:not(:empty){grid-template-columns:1fr 1fr;font-size:12px}#drawerAmounts strong{font-size:16px}}

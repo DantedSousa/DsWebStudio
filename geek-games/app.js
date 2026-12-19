@@ -105,7 +105,7 @@ function state(){
  const raw=localStorage.getItem(stockKey)
  return raw?JSON.parse(raw):{sessions:JSON.parse(localStorage.getItem(key)||'[]'),products:[]}
 }
-function sync(s){data=s.sessions;products=s.products}
+function sync(s){data=s.sessions;products=s.products;drawers=s.drawers||{}}
 function persist(s){localStorage.setItem(stockKey,JSON.stringify(s));sync(s)}
 function load(){
  cfg=settings()
@@ -219,7 +219,7 @@ function saveCount(db,next,remove,fail){
  if(p.stock<0)return fail('Estoque insuficiente para '+p.name+'. Confira a quantidade.')
  }
  if(!remove&&cart.some(i=>!db.products.some(p=>p.id===i.id)))return fail('Produto indisponível. Reabra o registro.')
- persist({sessions:next,products:db.products});return true
+ persist({...db,sessions:next});return true
 }
 
 const methods=['Dinheiro','Pix','Cartão']
@@ -296,7 +296,94 @@ function totals(closed){
  })
  return groups.filter((g,i)=>i<3||g.count)
 }
+let drawers={},drawerDay,drawerMode,drawerStamp
+const dateLabel=d=>d.split('-').reverse().join('/')
+const hourLabel=iso=>time(new Date(iso))
+function till(d,rows=data){
+ const day=rows.filter(r=>businessDate(r)===d)
+ const net=day.reduce((sum,r)=>sum+(r.end?received(r,'Dinheiro'):0),0)
+ const unknown=day.some(r=>paymentName(r)==='Não informado')
+ const active=day.filter(r=>!r.end).length
+ return {net,unknown,active}
+}
+const resultLabel=diff=>diff===0?'Caixa conferido':(diff>0?'Sobra de ':'Falta de ')+cash(Math.abs(diff))
+function paintDrawer(){
+ const d=$('day').value,box=drawers[d],{net,unknown,active}=till(d)
+ const closed=!!box?.closedAt
+ $('drawerStatus').textContent=closed?'Fechado às '+hourLabel(box.closedAt):box?'Aberto às '+hourLabel(box.openedAt):'Sem abertura'
+ $('drawerStatus').className=box&&!closed?'on':''
+ $('drawerActions').innerHTML=d>today()?'':!box?'<button data-mode="open" class="primary">Abrir caixa</button>':closed?'<button data-mode="reopen">Reabrir caixa</button>':'<button data-mode="edit">Corrigir abertura</button><button data-mode="close" class="primary">Fechar caixa</button>'
+ const info=box?[['Dinheiro inicial',box.initial],['Entradas em dinheiro',net],['Saldo esperado',box.initial+net]]:[]
+ if(closed)info.push(['Dinheiro contado',box.counted])
+ $('drawerAmounts').innerHTML=info.map(([name,v])=>'<div>'+name+'<strong>'+cash(v)+'</strong></div>').join('')
+ const message=$('drawerMessage')
+ message.className='hint'
+ if(closed){
+ const delta=box.counted-box.initial-net
+ message.textContent=resultLabel(delta);message.className=delta?'difference':'on'
+ }else if(!box)message.textContent=d>today()?'Selecione hoje ou uma data anterior.':'Informe o dinheiro inicial. Os pagamentos já registrados nesta data também entram na conferência.'
+ else if(unknown)message.textContent='Informe o pagamento dos registros antigos antes de fechar.'
+ else if(active)message.textContent='Há sessões em jogo nesta data. Encerre-as antes de fechar.'
+ else message.textContent='Saldo esperado = dinheiro inicial + entradas em espécie já descontados os trocos.'
+}
+function previewCount(){
+ const field=$('drawerValue'),n=cents(field.value),out=$('checkCount')
+ const valid=field.value.trim()&&Number.isSafeInteger(n)
+ const delta=n-(drawers[drawerDay]?.initial||0)-till(drawerDay).net
+ out.textContent=valid&&drawerMode==='close'?resultLabel(delta):''
+ out.className=delta?'difference':'on'
+ $('drawerError').textContent=''
+}
+$('drawerActions').onclick=e=>{
+ const mode=e.target.dataset.mode
+ if(!mode)return
+ const d=$('day').value,box=drawers[d],flow=till(d)
+ if(mode==='close'&&(flow.active||flow.unknown))return toast(flow.active?'Encerre as sessões desta data antes de fechar.':'Confira os pagamentos não informados.')
+ drawerDay=d;drawerMode=mode;drawerStamp=JSON.stringify([box,flow])
+ const title={open:'Abrir caixa',edit:'Corrigir abertura',close:'Fechar caixa',reopen:'Reabrir caixa'}[mode]
+ $('drawerTitle').textContent=title
+ $('drawerConfirm').textContent=title
+ $('drawerInfo').textContent=dateLabel(d)+' • '+(mode==='reopen'?'O fechamento será desfeito. Os lançamentos e a abertura serão mantidos. Será necessário contar o dinheiro novamente.':mode==='close'?'Saldo esperado de '+cash(box.initial+flow.net)+'. Conte as notas e moedas, incluindo o dinheiro da abertura.':'Informe quanto havia em notas e moedas antes da primeira venda.')
+ $('drawerField').hidden=mode==='reopen'
+ $('drawerLabel').textContent=mode==='close'?'Dinheiro contado (R$)':'Dinheiro inicial (R$)'
+ $('drawerValue').value=mode==='edit'?number(box.initial):''
+ previewCount();$('drawerDialog').showModal()
+ if(mode!=='reopen')$('drawerValue').focus()
+}
+$('drawerCancel').onclick=()=>$('drawerDialog').close()
+$('drawerValue').oninput=previewCount
+$('drawerForm').onsubmit=e=>{
+ e.preventDefault()
+ const mode=drawerMode,d=drawerDay,value=$('drawerValue').value.trim(),n=cents(value)
+ const fail=s=>$('drawerError').textContent=s
+ if(mode!=='reopen'&&(!value||!Number.isSafeInteger(n)))return fail('Informe uma quantia válida. Se o caixa estiver vazio, digite 0.')
+ locked(()=>{
+ const db=state(),flow=till(d,db.sessions)
+ db.drawers??={}
+ const box=db.drawers[d]
+ if(d>today()||JSON.stringify([box,flow])!==drawerStamp)return fail('O movimento mudou. Feche esta janela e confira o saldo atualizado.')
+ const now=new Date().toISOString()
+ if(mode==='open')db.drawers[d]={initial:n,openedAt:now}
+ if(mode==='edit')box.initial=n
+ if(mode==='close'){
+ if(flow.active||flow.unknown)return fail('Confira os lançamentos pendentes.')
+ box.counted=n;box.closedAt=now
+ }
+ if(mode==='reopen'){delete box.counted;delete box.closedAt}
+ persist(db);$('drawerDialog').close();render()
+ toast(mode==='close'?resultLabel(n-box.initial-flow.net):'Caixa atualizado.')
+ },'drawerError')
+}
+function exportDrawer(lines,d){
+ const box=drawers[d]
+ if(!box)return
+ const net=till(d).net,expected=box.initial+net
+ lines.push([],['Caixa',dateLabel(d)],['Abertura',hourLabel(box.openedAt)],['Dinheiro inicial',number(box.initial)],['Entradas líquidas em dinheiro',number(net)],['Saldo esperado',number(expected)])
+ if(box.closedAt)lines.push(['Fechamento',hourLabel(box.closedAt)],['Dinheiro contado',number(box.counted)],['Diferença',number(box.counted-expected)],['Conferência',resultLabel(box.counted-expected)])
+}
+
 function closing(closed){
+ paintDrawer()
  const groups=totals(closed)
  $('closeDate').textContent=$('day').value.split('-').reverse().join('/')
  $('payments').innerHTML=groups.map(g=>'<div><span>'+g.name+'</span><strong>'+cash(g.value)+'</strong><small>'+g.count+(g.count===1?' lançamento':' lançamentos')+'</small></div>').join('')
@@ -415,6 +502,9 @@ function commit(remove=false){
  }
  next.push({...r,id:editing||crypto.randomUUID()})
  }
+ const dates=[...(record?[businessDate(record)]:[]),...(remove?[]:[businessDate(r)])]
+ const frozen=dates.find(d=>db.drawers?.[d]?.closedAt)
+ if(frozen)return fail('Caixa fechado em '+dateLabel(frozen)+'. Reabra o caixa dessa data para alterar o movimento.')
  if(!saveCount(db,next,remove,fail))return
  if(!remove)$('day').value=businessDate(r)
  $('editor').close();filter=0;render();toast(sale?(remove?'Venda cancelada. Estoque devolvido.':'Venda salva • '+cash(r.extra)):remove?'Sessão excluída.':r.end?'Sessão encerrada • '+cash(r.price+r.extra):'Sessão salva.')
@@ -433,11 +523,12 @@ $('day').onchange=()=>{filter=0;render()}
 $('today').onclick=()=>{$('day').value=today();$('day').onchange()}
 for(const [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>{const d=new Date($('day').value+'T12:00');d.setDate(d.getDate()+n);$('day').value=date(d);$('day').onchange()}
 $('download').onclick=()=>{
- const day=daily();if(!day.length)return toast('Nenhum movimento para exportar neste dia.')
+ const day=daily();if(!day.length&&!drawers[$('day').value])return toast('Nenhum movimento para exportar neste dia.')
  const quote=v=>'"'+String(v).replace(/^(?=[=+@-])/,"'").replaceAll('"','""')+'"'
  const lines=[['Data','Tipo','TV','Console','Jogadores','Tarifa por hora','Início','Data final','Fim','Jogo (R$)','Obs.','Guloseimas','Extras (R$)','Total (R$)','Pagamento',...methods.map(m=>m+' (R$)'),'Dinheiro recebido (R$)','Troco (R$)'],...day.map(o=>{const r={...o,price:cost(o)};return [r.date,r.sale?'Venda avulsa':'Sessão',r.tv||'',r.plan?.name||'',r.sale?'':r.players||1,r.plan?number(r.plan.rate):'',r.start,r.sale?'':r.end?date(end(r)):'',r.sale?'':r.end||'Em jogo',number(r.price),r.obs,r.snacks,number(r.extra),number(r.price+r.extra),paymentName(r),...methods.map(m=>number(received(r,m))),r.tender==null?'':number(r.tender),r.change==null?'':number(r.change)]})]
  const paid=day.filter(r=>r.end&&r.price+r.extra>0)
  lines.push([],['Fechamento',$('day').value],['Pagamento','Lançamentos','Valor (R$)'],...totals(paid).map(g=>[g.name,g.count,number(g.value)]),['Total',paid.length,number(paid.reduce((sum,r)=>sum+r.price+r.extra,0))])
+ exportDrawer(lines,$('day').value)
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Geek-Games-'+$('day').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 $('day').value=today();load();window.addEventListener('storage',load)
