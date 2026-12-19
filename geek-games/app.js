@@ -307,31 +307,53 @@ function till(d,rows=data){
  return {net,unknown,active}
 }
 const resultLabel=diff=>diff===0?'Caixa conferido':(diff>0?'Sobra de ':'Falta de ')+cash(Math.abs(diff))
+const movement=mode=>mode==='out'||mode==='in'
+function balanceOf(box,net){
+ const entries=box?.moves||[]
+ const sum=kind=>entries.reduce((v,m)=>v+(m.kind===kind?m.amount:0),0)
+ const added=sum('in'),taken=sum('out')
+ return {added,taken,expected:(box?.initial||0)+net+added-taken}
+}
+function showHistory(box){
+ const entries=box?.moves||[]
+ $('cashHistory').innerHTML=entries.length?'<h3>Movimentações de caixa</h3>'+entries.slice().reverse().map(m=>{
+ const added=m.kind==='in'
+ return '<div class="cashLine"><time>'+hourLabel(m.at)+'</time><div><b>'+(added?'Reforço':'Sangria')+'</b><small>'+esc(m.reason)+'</small></div><strong class="'+(added?'on':'difference')+'">'+(added?'+ ':'− ')+cash(m.amount)+'</strong></div>'
+ }).join(''):''
+}
 function paintDrawer(){
  const d=$('day').value,box=drawers[d],{net,unknown,active}=till(d)
  const closed=!!box?.closedAt
  $('drawerStatus').textContent=closed?'Fechado às '+hourLabel(box.closedAt):box?'Aberto às '+hourLabel(box.openedAt):'Sem abertura'
  $('drawerStatus').className=box&&!closed?'on':''
- $('drawerActions').innerHTML=d>today()?'':!box?'<button data-mode="open" class="primary">Abrir caixa</button>':closed?'<button data-mode="reopen">Reabrir caixa</button>':'<button data-mode="edit">Corrigir abertura</button><button data-mode="close" class="primary">Fechar caixa</button>'
- const info=box?[['Dinheiro inicial',box.initial],['Entradas em dinheiro',net],['Saldo esperado',box.initial+net]]:[]
+ $('drawerActions').innerHTML=d>today()?'':!box?'<button data-mode="open" class="primary">Abrir caixa</button>':closed?'<button data-mode="reopen">Reabrir caixa</button>':'<button data-mode="out">− Sangria</button><button data-mode="in">＋ Reforço</button><button data-mode="edit">Corrigir abertura</button><button data-mode="close" class="primary">Fechar caixa</button>'
+ const {added,taken,expected}=balanceOf(box,net)
+ showHistory(box)
+ const info=box?[['Dinheiro inicial',box.initial],['Vendas em dinheiro',net],['Reforços (+)',added],['Sangrias (−)',taken],['Saldo esperado',expected]]:[]
  if(closed)info.push(['Dinheiro contado',box.counted])
  $('drawerAmounts').innerHTML=info.map(([name,v])=>'<div>'+name+'<strong>'+cash(v)+'</strong></div>').join('')
  const message=$('drawerMessage')
  message.className='hint'
  if(closed){
- const delta=box.counted-box.initial-net
+ const delta=box.counted-expected
  message.textContent=resultLabel(delta);message.className=delta?'difference':'on'
  }else if(!box)message.textContent=d>today()?'Selecione hoje ou uma data anterior.':'Informe o dinheiro inicial. Os pagamentos já registrados nesta data também entram na conferência.'
  else if(unknown)message.textContent='Informe o pagamento dos registros antigos antes de fechar.'
  else if(active)message.textContent='Há sessões em jogo nesta data. Encerre-as antes de fechar.'
- else message.textContent='Saldo esperado = dinheiro inicial + entradas em espécie já descontados os trocos.'
+ else message.textContent='Saldo esperado = abertura + vendas em dinheiro (já descontado o troco) + reforços − sangrias.'
 }
 function previewCount(){
  const field=$('drawerValue'),n=cents(field.value),out=$('checkCount')
  const valid=field.value.trim()&&Number.isSafeInteger(n)
- const delta=n-(drawers[drawerDay]?.initial||0)-till(drawerDay).net
+ const {expected}=balanceOf(drawers[drawerDay],till(drawerDay).net)
+ const delta=n-expected
  out.textContent=valid&&drawerMode==='close'?resultLabel(delta):''
  out.className=delta?'difference':'on'
+ if(valid&&movement(drawerMode)){
+ const projected=expected+(drawerMode==='in'?n:-n)
+ out.textContent='Saldo após o lançamento: '+cash(projected)
+ out.className=projected<0?'difference':'on'
+ }
  $('drawerError').textContent=''
 }
 $('drawerActions').onclick=e=>{
@@ -340,12 +362,19 @@ $('drawerActions').onclick=e=>{
  const d=$('day').value,box=drawers[d],flow=till(d)
  if(mode==='close'&&(flow.active||flow.unknown))return toast(flow.active?'Encerre as sessões desta data antes de fechar.':'Confira os pagamentos não informados.')
  drawerDay=d;drawerMode=mode;drawerStamp=JSON.stringify([box,flow])
- const title={open:'Abrir caixa',edit:'Corrigir abertura',close:'Fechar caixa',reopen:'Reabrir caixa'}[mode]
+ const title={out:'Registrar sangria',in:'Registrar reforço',open:'Abrir caixa',edit:'Corrigir abertura',close:'Fechar caixa',reopen:'Reabrir caixa'}[mode]
  $('drawerTitle').textContent=title
  $('drawerConfirm').textContent=title
- $('drawerInfo').textContent=dateLabel(d)+' • '+(mode==='reopen'?'O fechamento será desfeito. Os lançamentos e a abertura serão mantidos. Será necessário contar o dinheiro novamente.':mode==='close'?'Saldo esperado de '+cash(box.initial+flow.net)+'. Conte as notas e moedas, incluindo o dinheiro da abertura.':'Informe quanto havia em notas e moedas antes da primeira venda.')
+ $('drawerInfo').textContent=dateLabel(d)+' • '+(mode==='reopen'?'O fechamento será desfeito. Os lançamentos e a abertura serão mantidos. Será necessário contar o dinheiro novamente.':mode==='close'?'Saldo esperado de '+cash(balanceOf(box,flow.net).expected)+'. Conte as notas e moedas, incluindo o dinheiro da abertura.':'Informe quanto havia em notas e moedas antes da primeira venda.')
  $('drawerField').hidden=mode==='reopen'
  $('drawerLabel').textContent=mode==='close'?'Dinheiro contado (R$)':'Dinheiro inicial (R$)'
+ $('reasonField').hidden=$('reason').disabled=!movement(mode)
+ $('reason').value=''
+ if(movement(mode)){
+ $('drawerInfo').textContent=dateLabel(d)+' • Saldo esperado agora: '+cash(balanceOf(box,flow.net).expected)
+ $('drawerLabel').textContent=mode==='in'?'Dinheiro colocado no caixa (R$)':'Dinheiro retirado do caixa (R$)'
+ $('reason').placeholder=mode==='in'?'Ex. Reposição de troco':'Ex. Retirada para o cofre'
+ }
  $('drawerValue').value=mode==='edit'?number(box.initial):''
  previewCount();$('drawerDialog').showModal()
  if(mode!=='reopen')$('drawerValue').focus()
@@ -363,6 +392,15 @@ $('drawerForm').onsubmit=e=>{
  const box=db.drawers[d]
  if(d>today()||JSON.stringify([box,flow])!==drawerStamp)return fail('O movimento mudou. Feche esta janela e confira o saldo atualizado.')
  const now=new Date().toISOString()
+ if(movement(mode)){
+ const reason=$('reason').value.trim()
+ if(!box||box.closedAt)return fail('Abra o caixa para registrar movimentações.')
+ if(n<=0)return fail('Informe um valor maior que zero.')
+ if(!reason)return fail('Informe o motivo da movimentação.')
+ if(mode==='out'&&n>balanceOf(box,flow.net).expected)return fail('A sangria ultrapassa o saldo esperado em dinheiro.')
+ box.moves??=[]
+ box.moves.push({kind:mode,amount:n,reason,at:now})
+ }
  if(mode==='open')db.drawers[d]={initial:n,openedAt:now}
  if(mode==='edit')box.initial=n
  if(mode==='close'){
@@ -371,14 +409,19 @@ $('drawerForm').onsubmit=e=>{
  }
  if(mode==='reopen'){delete box.counted;delete box.closedAt}
  persist(db);$('drawerDialog').close();render()
- toast(mode==='close'?resultLabel(n-box.initial-flow.net):'Caixa atualizado.')
+ toast(mode==='close'?resultLabel(n-balanceOf(box,flow.net).expected):'Caixa atualizado.')
  },'drawerError')
 }
 function exportDrawer(lines,d){
  const box=drawers[d]
  if(!box)return
- const net=till(d).net,expected=box.initial+net
- lines.push([],['Caixa',dateLabel(d)],['Abertura',hourLabel(box.openedAt)],['Dinheiro inicial',number(box.initial)],['Entradas líquidas em dinheiro',number(net)],['Saldo esperado',number(expected)])
+ const net=till(d).net,{added,taken,expected}=balanceOf(box,net)
+ lines.push([],['Caixa',dateLabel(d)],['Abertura',hourLabel(box.openedAt)],['Dinheiro inicial',number(box.initial)],['Entradas líquidas em dinheiro',number(net)],['Reforços',number(added)],['Sangrias',number(taken)],['Saldo esperado',number(expected)])
+ if(box.moves?.length){
+ lines.push([],['Horário','Movimentação','Motivo','Valor (R$)'])
+ for(const m of box.moves)lines.push([hourLabel(m.at),m.kind==='in'?'Reforço':'Sangria',m.reason,number(m.amount)])
+ lines.push([])
+ }
  if(box.closedAt)lines.push(['Fechamento',hourLabel(box.closedAt)],['Dinheiro contado',number(box.counted)],['Diferença',number(box.counted-expected)],['Conferência',resultLabel(box.counted-expected)])
 }
 

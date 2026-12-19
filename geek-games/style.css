@@ -97,3 +97,12 @@ td:first-child small{max-width:115px;white-space:normal;overflow-wrap:anywhere}
 #drawerError,.difference{color:#ffb78a}
 #checkCount,#drawerMessage:not(.hint){font-size:18px;font-weight:700}
 @media(max-width:580px){#drawerActions{width:100%}#drawerActions button{flex:1;font-size:13px;padding:11px 6px}#drawerAmounts:not(:empty){grid-template-columns:1fr 1fr;font-size:12px}#drawerAmounts strong{font-size:16px}}
+
+#drawerActions [data-mode="out"]{color:#ffc095;background:#33232b;border-color:#6b4544}
+#drawerActions [data-mode="in"]{color:#7ceecd;background:#152d2b;border-color:#285c51}
+#cashHistory h3{font-size:16px;margin:18px 0 6px}
+.cashLine{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 0;border-top:1px solid #323147}
+.cashLine small{display:block;overflow-wrap:anywhere;white-space:normal}
+.cashLine time{color:#b9b8cf;font-size:13px}
+#drawerAmounts>div:nth-child(5) strong{color:#cbb5ff}
+@media(max-width:700px){#drawerActions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.cashLine{gap:8px}.cashLine strong{font-size:13px}#drawerForm button{padding:10px;font-size:13px}}
