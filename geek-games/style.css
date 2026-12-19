@@ -37,3 +37,12 @@ td:first-child small{max-width:115px;white-space:normal;overflow-wrap:anywhere}
 #manage{padding:8px 12px}#productForm button{padding-inline:12px}
 @media(max-width:500px){.stations{gap:6px}.stations button,.goods>button{font-size:12px;padding:10px 8px}.stations h2{font-size:17px}.goods{gap:6px}.goods small{font-size:12px}.goods strong{font-size:13px}.step input{width:44px}}
 @media(max-width:355px){.stations{flex-wrap:wrap}.stations h2{width:100%}.stations .grow{display:none}.stations button{flex:1}}
+
+#game{border:none;margin:0;padding:0;min-width:0}
+#sale{background:#332536;color:#ffca98;border-color:#975973;padding:13px 18px}
+#sale:hover{background:#49314b}
+.counter{color:#ffca98;background:#352832;padding:5px 8px;border-radius:6px;font-size:13px}
+.numbers section:nth-child(2) span{display:block;max-width:calc(100% - 23px)}
+#saleHint:not([hidden])~.basket #receipt{margin-top:12px}
+@media(max-width:700px){.actions{gap:7px}.actions button,#sale{padding:12px 9px;font-size:13px}.actions b{margin-right:0;font-size:15px}#filters button{padding:8px 2px;font-size:12px}.numbers em{right:6px;width:21px;font-size:12px}.numbers span{font-size:11px}}
+@media(max-width:370px){.actions{flex-wrap:wrap}.actions button,#sale{padding:11px 7px;font-size:12px}.actions b{display:none}#filters{display:grid;grid-template-columns:1fr 1fr}#editor #del,#editor #save{padding:10px 7px;font-size:12px}}
