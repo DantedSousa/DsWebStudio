@@ -203,3 +203,15 @@ body{background:radial-gradient(ellipse 70% 610px at 80% 145px,#46132066,transpa
 
 .site-footer{flex-wrap:wrap}.studio-entry{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#dad7db;font-size:14px;padding:11px 14px;border:1px solid #ffffff33;border-radius:12px;text-decoration:none;min-height:44px}.studio-entry svg{color:#ff475e}.studio-entry:hover,.studio-entry:focus-visible{border-color:#ff475e;color:white;background:#ff284014}
 #quoteForm{display:grid;gap:14px;margin:22px 0;text-align:left;position:relative;z-index:1;min-width:0}#quoteForm label{display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}#quoteForm input:not([hidden]),#quoteForm textarea{box-sizing:border-box;width:100%;min-width:0;padding:13px 14px;border:1px solid #ffffff38;border-radius:12px;background:#121216;color:#fff;line-height:1.45;font-family:inherit;font-size:16px;resize:vertical}#quoteForm :focus-visible{outline:2px solid #ff536c;outline-offset:3px}#quoteForm small{color:#dad6dc;line-height:1.5}#quoteFeedback{font-weight:600;line-height:1.5}#quoteFeedback:empty{display:none}#quoteForm button{cursor:pointer;white-space:normal;font-family:inherit;line-height:1.35}#contact-button{font-size:15px}.contact-box{min-width:0}
+.project-index,.try-project,.models div,.project-info .feature-list{display:flex;gap:9px;flex-wrap:wrap}
+.project-index a,.try-project a,.models a{border:1px solid #ffffff38;border-radius:10px;padding:11px 15px;font-weight:600;font-size:14px;text-decoration:none}
+.project-index a:hover,.models a:hover,.try-project a:hover{border-color:#ff375d}
+.pair-help{margin:20px 0 30px}.pair-help p{max-width:720px;color:var(--muted);margin-top:10px}
+.projects summary{cursor:pointer;font-weight:600;font-size:14px}.models{margin:18px 0}.models div{margin-top:12px}.models a{font-size:13px;padding:10px}
+.project-info .feature-list{list-style:none;padding:0;margin:18px 0}.project-info .feature-list li{padding:3px 10px;border-radius:20px;background:#ffffff0b;border:1px solid #ffffff16}
+.project-info .try-project a:first-child{background:#c51237;color:white;border-color:#f32756}
+.project-info .demo-disclaimer{font-size:12px;margin:10px 0 18px}
+.project-info .request-project{font-weight:700;color:#ff6685;text-decoration:none;font-size:15px}
+#quoteForm select{width:100%;min-width:0;padding:13px 14px;border:1px solid #ffffff38;border-radius:12px;background:#121216;color:#fff;font:inherit;font-size:16px}
+.project-info,.project-card .shot{min-width:0}.project-info p{font-size:15px}
+@media(max-width:640px){.project-index a{padding:10px;font-size:13px}.project-card .shot{min-height:200px}.project-info .try-project a{width:100%;text-align:center}.project-info{padding:21px}.project-info .feature-list{gap:6px}}

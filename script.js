@@ -49,6 +49,10 @@ matchMedia("(max-width: 680px)").addEventListener("change", closeMenu);
  const form=document.getElementById('quoteForm')
  if(!form)return
  const feedback=document.getElementById('quoteFeedback'),button=form.querySelector('button')
+ document.querySelectorAll('[data-project]').forEach(link=>link.addEventListener('click',()=>{
+  form.elements.project.value=link.dataset.project
+  form.dispatchEvent(new Event('input'))
+ }))
  let token=crypto.randomUUID()
  form.addEventListener('input',()=>{token=crypto.randomUUID();feedback.textContent=''})
  form.addEventListener('submit',async e=>{
@@ -57,6 +61,8 @@ matchMedia("(max-width: 680px)").addEventListener("change", closeMenu);
  const data=Object.fromEntries(new FormData(form))
  if(!/^(?:55)?[0-9]{10,11}$/.test(data.phone.replace(/\D/g,''))){feedback.textContent='Confira o WhatsApp com DDD.';return}
  if(data.name.trim().length<2||data.description.trim().length<8){feedback.textContent='Confira seu nome e inclua mais detalhes do projeto.';return}
+ if(data.project)data.description='Projeto · '+data.project+'\n'+data.description
+ delete data.project
  button.disabled=true;form.inert=true;feedback.textContent='Enviando…'
  try{
  const res=await fetch('https://ds-studio-painel.brisa-7cd329af.workers.dev/quote',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token}),signal:AbortSignal.timeout(17000)})
