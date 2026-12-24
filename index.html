@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=studio-2">
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=studio-3">
+  <script src="script.js?v=studio-3" defer></script>
 </head>
 <body>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -138,9 +138,17 @@
         <div><p class="eyebrow"><span></span> VAMOS CONVERSAR</p><h2>Tem uma ideia?<br><em>Vamos tirar do papel.</em></h2><p>Conte um pouco sobre seu negócio e o que você precisa. Vamos avaliar juntos o melhor próximo passo.</p></div>
         <div class="contact-box">
           <div class="contact-symbol" aria-hidden="true">↗</div>
-          <h3>Vamos começar?</h3>
-          <p>Qual é seu negócio e o que você quer que seu cliente faça no site?</p>
-          <a class="button button-neon" id="contact-button" href="https://wa.me/5585999730783?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento%20para%20um%20site.%20Meu%20neg%C3%B3cio%20%C3%A9%20" target="_blank" rel="noopener noreferrer">Pedir orçamento no WhatsApp ↗</a>
+          <h3>Solicitar orçamento</h3>
+          <form id="quoteForm" method="post">
+          <label>Seu nome<input name="name" autocomplete="name" required minlength="2" maxlength="80"></label>
+          <label>WhatsApp com DDD<input name="phone" autocomplete="tel" type="tel" placeholder="(85) 99999-9999" required maxlength="24"></label>
+          <label>Conte sobre o projeto<textarea name="description" placeholder="Qual é o seu negócio e o que você precisa?" minlength="8" maxlength="1000" required rows="4"></textarea></label>
+          <input hidden name="company" autocomplete="off" tabindex="-1">
+          <small>Usarei seus dados para responder ao pedido pelo WhatsApp. Não envie senhas ou dados de pagamento.</small>
+          <button class="button button-neon" type="submit">Enviar pedido de orçamento ↗</button>
+          <div id="quoteFeedback" role="status" aria-live="polite"></div>
+          </form>
+          <a class="text-link" id="contact-button" href="https://wa.me/5585999730783?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento%20para%20um%20site.%20Meu%20neg%C3%B3cio%20%C3%A9%20" target="_blank" rel="noopener noreferrer">Ou conversar pelo WhatsApp ↗</a>
           <p class="direct">+55 (85) 99973-0783<br><a href="mailto:danteds.nascimento@gmail.com">danteds.nascimento@gmail.com</a></p>
         </div>
       </div>
